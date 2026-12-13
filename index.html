@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>我的記帳 App</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { padding: 10px 20px; font-size: 16px; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>我的記帳 App</h1>
+  <button id="addExpenseBtn">新增支出</button>
+  <ul id="expenseList"></ul>
+
+  <script>
+    const expenseList = document.getElementById('expenseList');
+    const addExpenseBtn = document.getElementById('addExpenseBtn');
+
+    // 畫面初始化時，嘗試讀取本機儲存的支出資料
+    let expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+
+    function renderExpenses() {
+      expenseList.innerHTML = '';
+      expenses.forEach((expense, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${expense.date} - ${expense.purpose} - HKD ${expense.amount}`;
+        expenseList.appendChild(li);
+      });
+    }
+
+    addExpenseBtn.onclick = () => {
+      const date = prompt('輸入日期 yyyy-mm-dd', new Date().toISOString().substring(0, 10));
+      if (!date) return;
+
+      const purpose = prompt('輸入用途 例如: 早餐/交通');
+      if (!purpose) return;
+
+      const amount = prompt('輸入金額 (HKD)');
+      if (!amount || isNaN(amount)) {
+        alert('請輸入有效金額');
+        return;
+      }
+
+      expenses.push({ date, purpose, amount: parseFloat(amount).toFixed(2) });
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+      renderExpenses();
+    };
+
+    renderExpenses();
+  </script>
+</body>
+</html>
